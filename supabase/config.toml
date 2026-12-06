@@ -1,0 +1,4 @@
+project_id = "resetclzxoplapevmwfr"
+
+[functions.sync-products]
+verify_jwt = false

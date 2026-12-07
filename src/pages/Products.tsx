@@ -1,6 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import { demoProducts } from "@/demo/catalog";
+import { showDemoCheckout } from "@/demo/checkout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -27,41 +28,10 @@ const Products = () => {
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("الجميع");
-  const [products, setProducts] = useState<Product[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const products: Product[] = demoProducts;
+  const isLoading = false;
   const [showFilters, setShowFilters] = useState(false);
 
-  useEffect(() => {
-    loadProducts();
-  }, []);
-
-  const loadProducts = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('products')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-
-      // Transform database products to match our Product interface
-      const transformedProducts = data?.map((p: any) => ({
-        id: p.id,
-        name: p.name,
-        category: p.category,
-        description: p.description || '',
-        features: p.features || [],
-        image: p.image_url || '/placeholder.svg',
-        inStock: p.in_stock
-      })) || [];
-
-      setProducts(transformedProducts);
-    } catch (error) {
-      console.error('Error loading products:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   const categories = ["الجميع", "أنظمة المراقبة", "أجهزة الشبكات", "أنظمة الأمان", "أجهزة الخوادم", "أنظمة الإندار", "الأنظمة الصوتية", "مفاتيح التنشيط"];
 
@@ -244,16 +214,12 @@ const Products = () => {
                           onClick={(e) => {
                             e.stopPropagation();
                             if (product.inStock) {
-                              const message = `مرحباً، أرغب في طلب المنتج: ${product.name}`;
-                              window.open(
-                                `https://wa.me/967782835999?text=${encodeURIComponent(message)}`,
-                                "_blank"
-                              );
+                              showDemoCheckout();
                             }
                           }}
                         >
                           <ShoppingCart className="mr-2 h-4 w-4" />
-                          {product.inStock ? "طلب المنتج" : "غير متوفر"}
+                          {product.inStock ? "تجربة طلب المنتج" : "غير متوفر"}
                         </Button>
 
                         <Button

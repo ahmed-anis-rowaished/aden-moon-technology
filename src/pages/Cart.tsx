@@ -1,26 +1,17 @@
+import { showDemoCheckout } from "@/demo/checkout";
 import { Link } from "react-router-dom";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { useToast } from "@/hooks/use-toast";
 import { useCart } from "@/hooks/use-cart";
 
-const WHATSAPP_NUMBER = "967782835999";
 
 const CartPage = () => {
-  const { toast } = useToast();
-  const { items, itemsCount, increment, decrement, removeItem, clear, buildWhatsAppMessage } = useCart();
+  const { items, itemsCount, increment, decrement, removeItem, clear } = useCart();
 
-  const sendWhatsApp = () => {
-    if (items.length === 0) {
-      toast({ title: "السلة فارغة", description: "أضف منتجات أولاً ثم أرسل الطلب." });
-      return;
-    }
-    const message = buildWhatsAppMessage(window.location.origin);
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank");
-  };
+  const sendWhatsApp = showDemoCheckout;
 
   return (
     <Layout>
@@ -53,7 +44,7 @@ const CartPage = () => {
                   <Button variant="outline" size="sm" onClick={clear}>
                     تفريغ السلة
                   </Button>
-                  <Button onClick={sendWhatsApp}>إرسال الطلب واتساب</Button>
+                  <Button onClick={sendWhatsApp}>تجربة إرسال الطلب</Button>
                 </div>
 
                 <Separator />

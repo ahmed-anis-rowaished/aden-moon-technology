@@ -1,6 +1,7 @@
-import { useState, useEffect } from "react";
+import { useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import { demoProducts } from "@/demo/catalog";
+import { showDemoCheckout } from "@/demo/checkout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -25,114 +26,20 @@ const ProductDetail = () => {
   const navigate = useNavigate();
   const { addItem } = useCart();
   const { toast } = useToast();
-  const [product, setProduct] = useState<Product | null>(null);
-  const [similarProducts, setSimilarProducts] = useState<Product[]>([]);
-  const [recommendedProducts, setRecommendedProducts] = useState<Product[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    loadProduct();
-  }, [id]);
-
-  const loadProduct = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('products')
-        .select('*')
-        .eq('id', id)
-        .single();
-
-      if (error) throw error;
-
-      const transformedProduct = {
-        id: data.id,
-        name: data.name,
-        category: data.category,
-        description: data.description || '',
-        features: data.features || [],
-        image: data.image_url || '/placeholder.svg',
-        inStock: data.in_stock,
-        price: data.price
-      };
-
-      setProduct(transformedProduct);
-      await loadRelatedProducts(transformedProduct);
-    } catch (error) {
-      console.error('Error loading product:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const loadRelatedProducts = async (currentProduct: Product) => {
-    try {
-      const { data, error } = await supabase
-        .from('products')
-        .select('*')
-        .neq('id', currentProduct.id);
-
-      if (error) throw error;
-
-      const allProducts = data?.map((p: any) => ({
-        id: p.id,
-        name: p.name,
-        category: p.category,
-        description: p.description || '',
-        features: p.features || [],
-        image: p.image_url || '/placeholder.svg',
-        inStock: p.in_stock,
-        price: p.price
-      })) || [];
-
-      // منتجات مشابهة: نفس الفئة
-      const similar = allProducts
-        .filter(p => p.category === currentProduct.category)
-        .slice(0, 4);
-
-      // تحتاج أيضاً: منتجات مكملة (فئات مختلفة ولكن ميزات مشتركة)
-      const recommended = allProducts
-        .filter(p => {
-          if (p.category === currentProduct.category) return false;
-          
-          // حساب التشابه بناءً على الميزات المشتركة
-          const commonFeatures = p.features.filter(f => 
-            currentProduct.features.some(cf => 
-              cf.toLowerCase().includes(f.toLowerCase()) || 
-              f.toLowerCase().includes(cf.toLowerCase())
-            )
-          );
-          
-          return commonFeatures.length > 0;
-        })
-        .sort((a, b) => {
-          // ترتيب حسب عدد الميزات المشتركة
-          const aCommon = a.features.filter(f => 
-            currentProduct.features.some(cf => 
-              cf.toLowerCase().includes(f.toLowerCase()) || 
-              f.toLowerCase().includes(cf.toLowerCase())
-            )
-          ).length;
-          
-          const bCommon = b.features.filter(f => 
-            currentProduct.features.some(cf => 
-              cf.toLowerCase().includes(f.toLowerCase()) || 
-              f.toLowerCase().includes(cf.toLowerCase())
-            )
-          ).length;
-          
-          return bCommon - aCommon;
-        })
-        .slice(0, 4);
-
-      setSimilarProducts(similar);
-      setRecommendedProducts(recommended);
-    } catch (error) {
-      console.error('Error loading related products:', error);
-    }
-  };
+  const product: Product | undefined = demoProducts.find((item) => item.id === id);
+  const { similarProducts, recommendedProducts } = useMemo(() => {
+    if (!product) return { similarProducts: [], recommendedProducts: [] };
+    const others = demoProducts.filter((item) => item.id !== product.id);
+    return {
+      similarProducts: others.filter((item) => item.category === product.category).slice(0, 4),
+      recommendedProducts: others.filter((item) =>
+        item.category !== product.category && item.features.some((feature) => product.features.includes(feature))
+      ).slice(0, 4),
+    };
+  }, [product]);
 
   const ProductCard = ({ product }: { product: Product }) => (
-    <Card 
+    <Card
       className="overflow-hidden hover:shadow-tech-glow transition-all duration-300 cursor-pointer"
       onClick={() => navigate(`/products/${product.id}`)}
     >
@@ -143,7 +50,7 @@ const ProductDetail = () => {
           className="w-full h-full object-cover"
         />
       </div>
-      
+
       <CardHeader className="pb-2">
         <Badge variant="secondary" className="mb-2 w-fit">
           {product.category}
@@ -155,8 +62,8 @@ const ProductDetail = () => {
 
       <CardContent>
         <div className={`text-xs px-2 py-1 rounded-full w-fit ${
-          product.inStock 
-            ? 'bg-green-100 text-green-800' 
+          product.inStock
+            ? 'bg-green-100 text-green-800'
             : 'bg-red-100 text-red-800'
         }`}>
           {product.inStock ? 'متوفر' : 'غير متوفر'}
@@ -164,19 +71,6 @@ const ProductDetail = () => {
       </CardContent>
     </Card>
   );
-
-  if (isLoading) {
-    return (
-      <Layout>
-        <div className="container mx-auto px-4 py-20">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-            <p className="text-muted-foreground">جاري تحميل المنتج...</p>
-          </div>
-        </div>
-      </Layout>
-    );
-  }
 
   if (!product) {
     return (
@@ -228,8 +122,8 @@ const ProductDetail = () => {
                 {product.name}
               </h1>
               <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium ${
-                product.inStock 
-                  ? 'bg-green-100 text-green-800' 
+                product.inStock
+                  ? 'bg-green-100 text-green-800'
                   : 'bg-red-100 text-red-800'
               }`}>
                 {product.inStock ? 'متوفر في المخزون' : 'غير متوفر حالياً'}
@@ -293,18 +187,10 @@ const ProductDetail = () => {
                 size="lg"
                 className="w-full text-lg py-6"
                 disabled={!product.inStock}
-                onClick={() => {
-                  if (product.inStock) {
-                    const message = `مرحباً، أرغب في طلب المنتج: ${product.name}`;
-                    window.open(
-                      `https://wa.me/967782835999?text=${encodeURIComponent(message)}`,
-                      "_blank"
-                    );
-                  }
-                }}
+                onClick={showDemoCheckout}
               >
                 <ShoppingCart className="mr-2 h-5 w-5" />
-                {product.inStock ? "طلب المنتج الآن" : "غير متوفر"}
+                {product.inStock ? "تجربة طلب المنتج" : "غير متوفر"}
               </Button>
 
               <Button

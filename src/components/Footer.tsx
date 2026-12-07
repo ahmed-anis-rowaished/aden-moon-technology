@@ -1,7 +1,5 @@
 import { Link } from "react-router-dom";
-import { Mail, Phone } from "lucide-react";
 import logo from "@/assets/logo.png";
-import { socialLinks } from "./SocialLinks";
 
 const Footer = () => {
 
@@ -42,37 +40,7 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* Contact & Social */}
-          <div className="md:justify-self-end">
-            <h3 className="text-sm font-semibold text-right mb-3">تواصل معنا</h3>
-            <div className="space-y-2 text-right">
-              <div className="flex items-center gap-2 justify-end text-xs opacity-90">
-                <span>+967 782835999
-</span>
-                <Phone className="h-3.5 w-3.5 text-accent" />
-              </div>
-              <div className="flex items-center gap-2 justify-end text-xs opacity-90">
-                <span className="break-all">info@aden-moon-technology.com</span>
-                <Mail className="h-3.5 w-3.5 text-accent" />
-              </div>
-            </div>
-            <div className="mt-4">
-              <h4 className="text-sm font-semibold text-right mb-2">تابعنا</h4>
-              <div className="flex gap-3 justify-end">
-                {socialLinks.map((social) => <a
-                  key={social.name}
-                  href={social.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="opacity-90 hover:opacity-100 hover:text-accent transition-all"
-                  aria-label={social.name}>
-                  
-                    <social.icon className="h-4 w-4" />
-                  </a>
-                )}
-              </div>
-            </div>
-          </div>
+          <p className="text-right text-sm opacity-90">عرض تجريبي • لا تتوفر وسائل اتصال حقيقية في هذه النسخة.</p>
         </div>
 
         <div className="border-t border-white/20 mt-6 pt-4">

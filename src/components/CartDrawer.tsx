@@ -1,29 +1,20 @@
+import { showDemoCheckout } from "@/demo/checkout";
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Separator } from "@/components/ui/separator";
-import { useToast } from "@/hooks/use-toast";
 import { useCart } from "@/hooks/use-cart";
 
-const WHATSAPP_NUMBER = "967782835999";
 
 const CartDrawer = ({ trigger }: { trigger: React.ReactNode }) => {
-  const { toast } = useToast();
-  const { items, itemsCount, increment, decrement, removeItem, clear, buildWhatsAppMessage } = useCart();
+  const { items, itemsCount, increment, decrement, removeItem, clear } = useCart();
 
   const hasItems = items.length > 0;
   const uniqueCount = useMemo(() => items.length, [items.length]);
 
-  const sendWhatsApp = () => {
-    if (!hasItems) {
-      toast({ title: "السلة فارغة", description: "أضف منتجات أولاً ثم أرسل الطلب." });
-      return;
-    }
-    const message = buildWhatsAppMessage(window.location.origin);
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank");
-  };
+  const sendWhatsApp = showDemoCheckout;
 
   return (
     <Sheet>
@@ -96,7 +87,7 @@ const CartDrawer = ({ trigger }: { trigger: React.ReactNode }) => {
                 <Button asChild variant="outline">
                   <Link to="/cart">عرض السلة</Link>
                 </Button>
-                <Button onClick={sendWhatsApp}>إرسال الطلب واتساب</Button>
+                <Button onClick={sendWhatsApp}>تجربة إرسال الطلب</Button>
               </div>
             </>
           )}
